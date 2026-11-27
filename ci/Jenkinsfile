@@ -82,18 +82,32 @@ pipeline {
       options {
         timeout(time: 1, unit: 'HOURS')
       }
-      // LocalStack runs the lambdas in containers, so this stage needs an agent
-      // with a running Docker daemon. The `docker` label is used for that; it is
-      // not run on FreeBSD. Compose is driven through docker, not podman.
-      agent { label 'docker' }
-      environment {
-        ACCEPTANCE_COMPOSE = 'docker compose'
-        CONTAINER_SOCKET = '/var/run/docker.sock'
-      }
+      // LocalStack runs the lambdas in containers. The `podman` label guarantees
+      // podman is installed on the agent; the Jenkins environment does not start
+      // the rootless API service, so this stage starts it for the duration of
+      // the run. Docker is not used here (the IT team does not run docker-ce).
+      agent { label 'podman' }
       steps {
+        sh '''
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          mkdir -p "$XDG_RUNTIME_DIR/podman"
+          podman system service --time=0 "unix://$XDG_RUNTIME_DIR/podman/podman.sock" > "$WORKSPACE/podman-service.log" 2>&1 &
+          echo $! > "$WORKSPACE/podman-service.pid"
+          for i in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/podman/podman.sock" ] && break; sleep 1; done
+          [ -S "$XDG_RUNTIME_DIR/podman/podman.sock" ]
+        '''
         sh './ci/setup.sh'
         sh 'gmake acceptance-build'
-        sh 'gmake acceptance'
+        sh '''
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export CONTAINER_SOCKET="$XDG_RUNTIME_DIR/podman/podman.sock"
+          gmake acceptance
+        '''
+      }
+      post {
+        always {
+          sh 'kill "$(cat "$WORKSPACE/podman-service.pid" 2>/dev/null)" 2>/dev/null || true'
+        }
       }
     }
 

@@ -83,30 +83,36 @@ pipeline {
         timeout(time: 1, unit: 'HOURS')
       }
       // LocalStack runs the lambdas in containers. The `podman` label guarantees
-      // podman is installed on the agent; the Jenkins environment does not start
-      // the rootless API service, so this stage starts it for the duration of
-      // the run. Docker is not used here (the IT team does not run docker-ce).
+      // podman is installed on the agent. The agent user has no systemd user
+      // session or /run/user/<uid> directory, so the stage runs its own rootless
+      // API service from a runtime directory inside the workspace, and stops it
+      // afterwards. Docker is not used (the IT team does not run docker-ce).
       agent { label 'podman' }
+      environment {
+        XDG_RUNTIME_DIR = "${WORKSPACE}/.xdg-runtime"
+        CONTAINER_SOCKET = "${WORKSPACE}/.xdg-runtime/podman/podman.sock"
+      }
       steps {
         sh '''
-          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
           mkdir -p "$XDG_RUNTIME_DIR/podman"
-          podman system service --time=0 "unix://$XDG_RUNTIME_DIR/podman/podman.sock" > "$WORKSPACE/podman-service.log" 2>&1 &
+          chmod 700 "$XDG_RUNTIME_DIR"
+          podman system service --time=0 "unix://$CONTAINER_SOCKET" > "$WORKSPACE/podman-service.log" 2>&1 &
           echo $! > "$WORKSPACE/podman-service.pid"
-          for i in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/podman/podman.sock" ] && break; sleep 1; done
-          [ -S "$XDG_RUNTIME_DIR/podman/podman.sock" ]
+          for i in $(seq 1 30); do [ -S "$CONTAINER_SOCKET" ] && break; sleep 1; done
+          [ -S "$CONTAINER_SOCKET" ]
         '''
         sh './ci/setup.sh'
         sh 'gmake acceptance-build'
-        sh '''
-          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-          export CONTAINER_SOCKET="$XDG_RUNTIME_DIR/podman/podman.sock"
-          gmake acceptance
-        '''
+        sh 'gmake acceptance'
       }
       post {
         always {
-          sh 'kill "$(cat "$WORKSPACE/podman-service.pid" 2>/dev/null)" 2>/dev/null || true'
+          sh '''
+            if [ -f "$WORKSPACE/podman-service.pid" ]; then
+              pid=$(cat "$WORKSPACE/podman-service.pid")
+              kill "$pid" 2>/dev/null || true
+            fi
+          '''
         }
       }
     }

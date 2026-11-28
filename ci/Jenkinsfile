@@ -87,7 +87,9 @@ pipeline {
       // session or /run/user/<uid> directory, so the stage runs its own rootless
       // API service from a runtime directory inside the workspace, and stops it
       // afterwards. Docker is not used (the IT team does not run docker-ce).
-      agent { label 'podman' }
+      // The Acceptance stage runs x86-64 lambda artifacts, so it must not run on
+      // the aarch64 agent even though that agent also carries the podman label.
+      agent { label 'podman && !aarch64' }
       environment {
         XDG_RUNTIME_DIR = "${WORKSPACE}/.xdg-runtime"
         CONTAINER_SOCKET = "${WORKSPACE}/.xdg-runtime/podman/podman.sock"

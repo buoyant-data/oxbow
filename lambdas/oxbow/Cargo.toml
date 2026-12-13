@@ -18,6 +18,5 @@ url = { workspace = true }
 buoyant-oxbow = { path = "../../crates/buoyant-oxbow" }
 buoyant-oxbow-lambda = { path = "../../crates/buoyant-oxbow-lambda" }
 
-dynamodb_lock = "0.6.1"
 lambda_runtime = { workspace = true }
 serde = { workspace = true, features = ["rc"] }

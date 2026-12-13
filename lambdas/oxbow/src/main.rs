@@ -59,7 +59,7 @@ async fn func<'a>(event: LambdaEvent<SqsEvent>) -> Result<Value, Error> {
         let table_mods = by_table
             .get(table_name)
             .expect("Failed to get the files for a table, impossible!");
-        let lock_client = buoyant_oxbow::lock::client_for(table_name);
+        let lock_client = buoyant_oxbow::lock::client_for(table_name).await;
 
         match buoyant_oxbow::lock::open_table(table_name).await {
             Ok(table) => {

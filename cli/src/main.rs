@@ -2,18 +2,17 @@
  * The CLI module contains all the necessary code for running oxbow in the command line.
  */
 
-use gumdrop::Options;
+use clap::Parser;
 use tracing::log::*;
 use url::Url;
 
 /*
  * Flags is a structure for managing command linke parameters
  */
-#[derive(Debug, Options)]
+#[derive(Debug, Parser)]
 struct Flags {
-    #[options(help = "print help message")]
-    help: bool,
-    #[options(help = "Table location, can also be set by TABLE_LOCATION")]
+    /// Table location, can also be set by TABLE_LOCATION
+    #[arg(short = 't', long)]
     table: Option<String>,
 }
 
@@ -23,7 +22,6 @@ struct Flags {
 impl Default for Flags {
     fn default() -> Self {
         Flags {
-            help: false,
             table: Some("s3://test-bucket/table".into()),
         }
     }
@@ -38,7 +36,7 @@ async fn main() -> Result<(), anyhow::Error> {
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
     info!("Starting oxbow");
-    let flags = Flags::parse_args_default_or_exit();
+    let flags = Flags::parse();
     debug!("Options as read: {:?}", flags);
     let location = Url::parse(&table_location(&flags)?)?;
     info!("Using the table location of: {:?}", location);

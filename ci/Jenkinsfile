@@ -21,8 +21,9 @@ pipeline {
     }
 
     stage('Build') {
+      failFast true
       options {
-        timeout(time: 2, unit: 'HOURS')
+        timeout(time: 1, unit: 'HOURS')
       }
       parallel {
         stage('FreeBSD') {
@@ -48,7 +49,7 @@ pipeline {
 
     stage('Test') {
       options {
-        timeout(time: 2, unit: 'HOURS')
+        timeout(time: 1, unit: 'HOURS')
       }
       parallel {
         stage('FreeBSD') {
@@ -73,6 +74,16 @@ pipeline {
         success {
           junit testResults: 'target/nextest/ci/junit.xml', allowEmptyResults: false
         }
+      }
+    }
+
+    stage('Integration') {
+      options {
+        timeout(time: 15, unit: 'MINUTES')
+      }
+      agent { label 'linux && docker' }
+      steps {
+        sh 'make test-integration'
       }
     }
 

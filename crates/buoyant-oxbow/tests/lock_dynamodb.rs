@@ -1,13 +1,8 @@
 //! Exercises the [`buoyant_oxbow::lock`] helpers, backed by dynamodb_lock 0.7, against a real
 //! DynamoDB endpoint such as LocalStack.
 //!
-//! Run with:
-//!
-//! ```sh
-//! AWS_ENDPOINT_URL_DYNAMODB=http://localhost:4566 AWS_REGION=us-east-1 \
-//!   AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test \
-//!   cargo nextest r -p buoyant-oxbow --run-ignored only lock_lifecycle
-//! ```
+//! Run with `make test-integration` from the repository root, which starts LocalStack from
+//! `docker-compose.yml`, runs this test, and stops LocalStack afterwards.
 
 use std::time::Duration;
 

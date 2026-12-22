@@ -1,0 +1,19 @@
+---
+# Emulated AWS services for the integration tests. Mirrors the localstack service
+# in delta-io/delta-rs docker-compose.yml so the same credentials and endpoint
+# work across both projects.
+services:
+  localstack:
+    image: localstack/localstack:4
+    ports:
+      - 4566:4566
+    environment:
+      - SERVICES=s3,dynamodb
+      - DATA_DIR=/tmp/localstack/data
+      - AWS_ACCESS_KEY_ID=deltalake
+      - AWS_SECRET_ACCESS_KEY=weloverust
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30

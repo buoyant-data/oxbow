@@ -1,7 +1,7 @@
 # Project Makefile with Terraform support
 include .base.mk
 
-.PHONY: all build build-release check test clean deploy
+.PHONY: all build build-release check test test-integration clean deploy
 all: check build test ## Perform all the checks builds and testing
 
 check: ## Ensure that the crate meets the basic formatting and structure
@@ -20,6 +20,14 @@ deploy: check ## Deploy the examples
 
 test: ## Run the crate's tests with each set of features
 	./ci/test.sh
+
+test-integration: ## Run the LocalStack-backed integration tests (starts and stops docker compose)
+	docker compose up -d --wait
+	AWS_ENDPOINT_URL=http://localhost:4566 AWS_ALLOW_HTTP=1 \
+	AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 \
+	AWS_ACCESS_KEY_ID=deltalake AWS_SECRET_ACCESS_KEY=weloverust \
+	cargo nextest r -p buoyant-oxbow --run-ignored only -E 'binary(lock_dynamodb)'; \
+	status=$$?; docker compose down; exit $$status
 
 clean: ## Clean up resources from build
 	cargo clean

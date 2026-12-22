@@ -9,18 +9,14 @@ keywords.workspace = true
 license-file.workspace = true
 
 [dependencies]
-aws-config = { workspace = true }
-aws-sdk-dynamodb = { workspace = true }
 chrono = { workspace = true }
 deltalake = { workspace = true }
 parquet = { workspace = true }
-thiserror = { workspace = true }
-tokio = { workspace = true, features = ["time"] }
 tracing = { workspace = true }
 url = { workspace = true }
-uuid = { workspace = true }
 serde_json = "1.0"
 
+dynamodb_lock = "0.7.0"
 futures = "0.3.29"
 
 [dev-dependencies]

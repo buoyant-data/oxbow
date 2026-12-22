@@ -26,3 +26,6 @@ tokio = { workspace = true }
 criterion = "0.5"
 parquet = { workspace = true }
 serial_test = "3"
+aws-config = { workspace = true }
+aws-sdk-dynamodb = "1.130.0"
+uuid = { workspace = true }

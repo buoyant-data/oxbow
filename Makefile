@@ -21,13 +21,14 @@ deploy: check ## Deploy the examples
 test: ## Run the crate's tests with each set of features
 	./ci/test.sh
 
-test-integration: ## Run the LocalStack-backed integration tests (starts and stops docker compose)
-	$(PODMAN) compose up -d --wait
+test-integration: ## Run the LocalStack-backed integration tests
+	$(PODMAN) compose up -d
+	sh ci/wait-healthy.sh $(PODMAN) 120 || { $(PODMAN) compose down; exit 1; }
 	AWS_ENDPOINT_URL=http://localhost:4566 AWS_ALLOW_HTTP=1 \
 	AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 \
 	AWS_ACCESS_KEY_ID=deltalake AWS_SECRET_ACCESS_KEY=weloverust \
 	cargo nextest r -p buoyant-oxbow --run-ignored only -E 'binary(lock_dynamodb)'; \
-	status=$$?; docker compose down; exit $$status
+	status=$$?; $(PODMAN) compose down; exit $$status
 
 clean: ## Clean up resources from build
 	cargo clean

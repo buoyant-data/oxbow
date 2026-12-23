@@ -27,6 +27,7 @@ test-integration: ## Run the LocalStack-backed integration tests
 	AWS_ENDPOINT_URL=http://localhost:4566 AWS_ALLOW_HTTP=1 \
 	AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 \
 	AWS_ACCESS_KEY_ID=deltalake AWS_SECRET_ACCESS_KEY=weloverust \
+	RUSTC_WRAPPER= \
 	cargo nextest r -p buoyant-oxbow --run-ignored only -E 'binary(lock_dynamodb)'; \
 	status=$$?; $(PODMAN) compose down; exit $$status
 

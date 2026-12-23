@@ -59,6 +59,11 @@ pipeline {
             // protoc-bin-vendored has no FreeBSD binary, so use the system protoc
             sh 'PROTOC="$(command -v protoc)" gmake -C crates test'
           }
+          post {
+            success {
+              junit testResults: 'target/nextest/ci/junit.xml', allowEmptyResults: false
+            }
+          }
         }
 
         stage('Linux') {
@@ -68,11 +73,11 @@ pipeline {
             sh 'gmake -C crates test'
             sh 'gmake -C lambdas test'
           }
-        }
-      }
-      post {
-        success {
-          junit testResults: 'target/nextest/ci/junit.xml', allowEmptyResults: false
+          post {
+            success {
+              junit testResults: 'target/nextest/ci/junit.xml', allowEmptyResults: false
+            }
+          }
         }
       }
     }

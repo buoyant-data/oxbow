@@ -4,7 +4,7 @@
 # work across both projects.
 services:
   localstack:
-    image: localstack/localstack:4
+    image: docker.io/localstack/localstack:4
     ports:
       - 4566:4566
     environment:
